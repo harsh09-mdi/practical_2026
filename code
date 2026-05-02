@@ -1,0 +1,28 @@
+const http =require('http');
+const os = require('os');
+const fs = require('fs');
+
+
+const server = http.createServer((req, res) => {
+    if (req.method === 'GET' && req.url === '/updateUser') {
+    fs.appendFileSync('visitors.log', new Date() + '\n');
+    return res.end('User updated');
+}
+if (req.method === 'GET' && req.url === '/saveLog') {
+    const data = fs.existsSync('visitors.log') ? fs.readFileSync('visitors.log') : '';
+    return res.end(data);
+}
+if (req.method === 'POST' && req.url === '/backup') {
+    if (fs.existsSync('visitors.log')) {
+    fs.copyFileSync('visitors.log', 'backup.log');
+}
+return res.end('Backup done');
+}
+if (req.method === 'GET' && req.url === '/clearLog') {
+    fs.writeFileSync('visitors.log', '');
+    return res.end('Log cleared');
+}
+
+res.end('Route not found');
+
+server.listen(3000, () => console.log('Server running on port 3000'));
